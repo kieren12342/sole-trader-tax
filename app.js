@@ -29,6 +29,7 @@ class DataStore {
             }
         }
         if (data.taxAuditOptions != null && (typeof data.taxAuditOptions !== 'object' || Array.isArray(data.taxAuditOptions))) throw Error('Invalid tax options.');
+        FilingCore.validate(data.filingV1);
         return data;
     }
 
@@ -111,8 +112,8 @@ class DataStore {
     }
 
     clearAll() {
-        if (confirm('Delete ALL saved income, expenses, mileage, PAYE and tax settings? Export a backup first. This cannot be undone.')) {
-            this.commit({...this.data,mileage:[],expenses:[],income:[],paye:[],taxAuditOptions:{},legacyPayeBackup:null});
+        if (confirm('Delete ALL saved income, expenses, mileage, PAYE, tax settings, filing reviews and receipt attachments? Export a backup first. This cannot be undone.')) {
+            this.commit({...this.data,mileage:[],expenses:[],income:[],paye:[],taxAuditOptions:{},legacyPayeBackup:null,filingV1:null});
             return true;
         }
         return false;
@@ -282,6 +283,7 @@ class SoleTraderApp {
         this.setupTrendButtons();
         TaxUI.setup(this);
         this.setupDataManagement();
+        FilingUI.setup(this);
         this.setupAutoCalculations();
         this.setupViewToggles();
         this.currentEditType = null;
@@ -323,6 +325,7 @@ class SoleTraderApp {
                 btn.classList.add('active');
                 document.getElementById(targetTab).classList.add('active');
                 
+                if (targetTab === 'filing') FilingUI.refresh(this);
                 if (targetTab === 'reports') {
                     this.renderTaxCalculator();
                 }

@@ -2,9 +2,9 @@
 // Release cache is scoped to this installation; never delete unrelated origin caches.
 const scope = self.registration.scope;
 const prefix = 'sole-trader-tax:' + scope + ':';
-const release = '2026-12-07-audit3';
+const release = '2026-12-08-filing1';
 const CACHE_NAME = prefix + release;
-const shell = ['index.html','styles.css','app.js','tax-engine.js','tax-ui.js','manifest.json'];
+const shell = ['index.html','styles.css','app.js','tax-engine.js','tax-ui.js','filing-core.js','filing-ui.js','filing.css','manifest.json'];
 const urls = shell.map(x=>new URL(x,scope).href);
 const home = new URL('index.html',scope).href;
 self.addEventListener('install', event=>{

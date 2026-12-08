@@ -1,0 +1,17 @@
+/* Scoped filing workspace; does not change existing tabs or calculator. */
+#filing [hidden] { display: none !important; }
+#filing .filing-card p { margin: .55rem 0 1rem; line-height: 1.5; overflow-wrap: anywhere; }
+#filing .filing-help { font-size: .88rem; color: var(--text-secondary, #64748b); }
+#filing .filing-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 220px),1fr)); gap: .65rem 1rem; }
+#filing .filing-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin: .8rem 0; }
+#filing .filing-actions button { white-space: normal; max-width: 100%; }
+#filing textarea, #filing input, #filing select { max-width: 100%; width: 100%; box-sizing: border-box; }
+#filing textarea { font: inherit; padding: .65rem; color: inherit; background: var(--bg-primary, transparent); border: 1px solid var(--border-color, #9ca3af); border-radius: .5rem; }
+#filing .filing-table { overflow-x: auto; }
+#filing table { width: 100%; border-collapse: collapse; text-align: left; font-size: .86rem; }
+#filing th, #filing td { padding: .55rem; border-bottom: 1px solid var(--border-color, #9ca3af); vertical-align: top; }
+#filing td:nth-child(n+4) { white-space: nowrap; }
+#filing ul { padding-left: 1.4rem; margin: .5rem 0; line-height: 1.5; }
+#filing li { margin-bottom: .35rem; overflow-wrap: anywhere; }
+#filing .filing-receipt { padding: .75rem 0; border-bottom: 1px solid var(--border-color, #9ca3af); overflow-wrap: anywhere; }
+#fi_message { font-weight: 600; }

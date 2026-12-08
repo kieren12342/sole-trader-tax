@@ -8,6 +8,7 @@
     <title>Sole Trader Tax Tracker</title>
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="filing.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -49,6 +50,7 @@
             <button class="tab-btn" data-tab="expenses">Expenses</button>
             <button class="tab-btn" data-tab="income">Income</button>
             <button class="tab-btn" data-tab="reports">Reports</button>
+            <button class="tab-btn" data-tab="filing">Filing</button>
             <button class="tab-btn" data-tab="info">📚 Info</button>
         </nav>
 
@@ -551,6 +553,78 @@
                 </div>
             </section>
 
+            <section id="filing" class="tab-content">
+                <div class="card filing-card">
+                    <h2>Filing &amp; accountant pack</h2>
+                    <p>Prepare and review your tax records. This is not HMRC-recognised filing software and cannot submit a return or quarterly update.</p>
+                    <p id="fi_message" role="status" aria-live="polite"></p>
+                    <div class="filing-grid">
+                        <div class="form-group"><label for="fi_year">Tax year</label><select id="fi_year"></select></div>
+                        <div class="form-group"><label for="fi_basis">Accounting basis (confirm)</label><select id="fi_basis"><option value="">Unconfirmed</option><option value="cash">Cash basis</option><option value="traditional">Traditional accounting</option></select></div>
+                    </div>
+                    <button type="button" id="fi_saveBasis" class="btn-secondary">Save accounting basis</button>
+                    <p id="fi_rules" class="filing-help"></p>
+                    <div id="fi_overview" aria-live="polite"></div>
+                    <h3>Review warnings</h3><ul id="fi_issues"></ul>
+                </div>
+                <div class="card filing-card">
+                    <h2>Review ledger entries</h2>
+                    <p>Original Daily Log records are not changed. Assign a consistent trade name to each entry (for example, Courier). Review actual business amounts separately from ordinary allowable amounts. Review changes again if you edit an original record.</p>
+                    <div class="filing-grid">
+                        <div class="form-group"><label for="fi_filter">Record type</label><select id="fi_filter"><option value="all">All</option><option value="income">Income</option><option value="expenses">Expenses</option><option value="mileage">Mileage</option></select></div>
+                        <div class="form-group"><label for="fi_status">Review filter</label><select id="fi_status"><option value="all">All records</option><option value="unreviewed">Needs review</option><option value="reviewed">Reviewed</option></select></div>
+                    </div>
+                    <div class="form-group"><label for="fi_record">Ledger entry</label><select id="fi_record"></select></div>
+                    <button type="button" id="fi_next" class="btn-secondary">Next entry needing review</button>
+                    <p id="fi_detail" class="filing-help"></p>
+                    <form id="fi_reviewForm" hidden>
+                        <div class="form-group"><label for="fi_trade">Trade / business name (consistent within this year)</label><input id="fi_trade" maxlength="80" required placeholder="e.g. Courier"></div>
+                        <div id="fi_moneyFields">
+                            <div class="form-group"><label for="fi_category">Filing category (confirm, not the Daily Log label)</label><select id="fi_category"></select></div>
+                            <p id="fi_hint" class="filing-help"></p>
+                            <div class="filing-grid">
+                                <div class="form-group"><label for="fi_business">Business portion (£; exclude private use)</label><input id="fi_business" type="number" min="0" step="0.01" inputmode="decimal"></div>
+                                <div class="form-group" id="fi_allowGroup"><label for="fi_allowable">Ordinary allowable portion (£)</label><input id="fi_allowable" type="number" min="0" step="0.01" inputmode="decimal"></div>
+                            </div>
+                        </div>
+                        <div id="fi_mileageFields" hidden>
+                            <div class="form-group"><label for="fi_vehicle">Vehicle identifier (e.g. Van A)</label><input id="fi_vehicle" maxlength="100"></div>
+                            <div class="form-group"><label for="fi_miles">Confirmed business miles (exclude private journeys)</label><input id="fi_miles" type="number" min="0" step="any" inputmode="decimal"></div>
+                        </div>
+                        <div class="form-group"><label for="fi_note">Review note / mileage route and purpose</label><textarea id="fi_note" maxlength="500" rows="2"></textarea></div>
+                        <button type="submit" class="btn-primary">Confirm filing review</button>
+                    </form>
+                </div>
+                <div class="card filing-card">
+                    <h2>Receipt records</h2>
+                    <p>Link evidence to a selected expense. Keep original receipts and secure backups. Optional PDF, JPEG or PNG files: max 512 KiB each, 1.5 MiB combined encoded attachment budget. Use a receipt reference for larger files; keep those originals outside the app. Data and exports are not encrypted.</p>
+                    <form id="fi_receiptForm" hidden>
+                        <p id="fi_receiptTarget"></p>
+                        <div class="filing-grid">
+                            <div class="form-group"><label for="fi_supplier">Supplier</label><input id="fi_supplier" maxlength="160" required></div>
+                            <div class="form-group"><label for="fi_receiptDate">Receipt date</label><input type="date" id="fi_receiptDate" required></div>
+                            <div class="form-group"><label for="fi_receiptTotal">Receipt total (£)</label><input type="number" min="0" step="0.01" id="fi_receiptTotal" required></div>
+                            <div class="form-group"><label for="fi_reference">Invoice number / external file reference</label><input id="fi_reference" maxlength="300"></div>
+                        </div>
+                        <div class="form-group"><label for="fi_file">Optional local attachment</label><input type="file" id="fi_file" accept="application/pdf,image/jpeg,image/png"></div>
+                        <div class="form-group"><label for="fi_receiptNote">Receipt note (split costs, etc.)</label><textarea id="fi_receiptNote" maxlength="500" rows="2"></textarea></div>
+                        <button type="submit" id="fi_addReceipt" class="btn-primary">Save receipt record</button>
+                    </form>
+                    <p id="fi_receiptPrompt" class="filing-help">Select an expense in Review ledger entries to add or relink a receipt.</p>
+                    <div id="fi_receipts"></div>
+                </div>
+                <div class="card filing-card">
+                    <h2>Download for filing / accountant</h2>
+                    <p>The ZIP includes a printable annual report, cumulative 2026/27 quarterly summaries, detailed CSVs for ledger, categories, mileage, receipts and PAYE, structured JSON and any attached receipt files. This pack is not a restore backup. Review and reconcile before entering figures into approved software. Share securely.</p>
+                    <div class="filing-actions">
+                        <button type="button" class="btn-primary" id="fi_zip">Download accountant ZIP</button>
+                        <button type="button" class="btn-secondary" id="fi_html">Download printable report (HTML)</button>
+                        <button type="button" class="btn-secondary" id="fi_csv">Download ledger CSV</button>
+                        <button type="button" class="btn-secondary" id="fi_backup">Download full restore backup (JSON)</button>
+                    </div>
+                </div>
+            </section>
+
             <!-- Info Tab -->
             <section id="info" class="tab-content">
                 <div class="card">
@@ -715,6 +789,8 @@
 
     <script src="tax-engine.js"></script>
     <script src="tax-ui.js"></script>
+    <script src="filing-core.js"></script>
+    <script src="filing-ui.js"></script>
     <script src="app.js"></script>
     <script>
         // Register service worker for PWA

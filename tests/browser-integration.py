@@ -12,7 +12,7 @@ HTML=re.sub(r'<script[^>]*src="https://[^>]*></script>','',HTML)
 HTML=re.sub(r'<link[^>]*(?:rel="manifest"|rel="stylesheet")[^>]*>','',HTML)
 HTML=re.sub(r'<script>\s*// Register service worker.*?</script>','',HTML,flags=re.S)
 HTML=HTML.replace('</head>','<style>.tab-content{display:none}.tab-content.active{display:block}</style></head>')
-for name in ['tax-engine.js','tax-ui.js','app.js']:
+for name in ['tax-engine.js','tax-ui.js','filing-core.js','filing-ui.js','app.js']:
  HTML=HTML.replace(f'<script src="{name}"></script>','<script>'+ (ROOT/name).read_text().replace('</script>','<\\/script>')+'</script>')
 SEED={
  'income':[{'id':1,'date':'2026-04-05','amount':30000,'description':'Prior year'}, {'id':2,'date':'2026-04-06','amount':30000,'description':'Current year'}, {'id':3,'date':'2027-04-05','amount':99999,'description':'Future record'}, {'id':4,'date':'2024-01-01','amount':30000,'description':'2023/24'}],
